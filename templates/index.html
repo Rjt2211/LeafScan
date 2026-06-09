@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LeafScan — Plant Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+  <!-- Background organic blobs -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-leaf">🌿</span>
+      <span class="logo-text">LeafScan<em></em></span>
+    </div>
+    <nav class="nav-pills">
+      <span class="pill active">Detect</span>
+      <span class="pill" onclick="showInfo()">38 Classes</span>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <main class="main">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Diagnose Your<br/><em>Plant's Health</em></h1>
+        <p class="subtitle">Upload a leaf image and our deep learning model will identify diseases across 14 crop species in seconds.</p>
+        <div class="stats-row">
+          <div class="stat"><span class="stat-num">38</span><span class="stat-label">Disease Classes</span></div>
+          <div class="stat"><span class="stat-num">14</span><span class="stat-label">Crop Species</span></div>
+          <div class="stat"><span class="stat-num">CNN</span><span class="stat-label">ResNet‑18</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload Card -->
+    <section class="upload-section">
+      <div class="card upload-card" id="uploadCard">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-inner" id="dropInner">
+            <div class="upload-icon-ring">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="upload-svg">
+                <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <path d="M24 32V20M24 20L19 25M24 20L29 25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M16 36h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="drop-title">Drop a leaf image here</h3>
+            <p class="drop-sub">or <label class="browse-link" for="fileInput">browse files</label></p>
+            <p class="drop-hint">PNG · JPG · WEBP up to 16 MB</p>
+          </div>
+          <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden/>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-pane hidden" id="previewPane">
+          <div class="preview-image-wrap">
+            <img id="previewImg" src="" alt="Leaf preview"/>
+            <button class="clear-btn" id="clearBtn" title="Remove">✕</button>
+          </div>
+          <button class="analyze-btn" id="analyzeBtn">
+            <span class="btn-text">Analyze Plant</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <div class="loading-wrap hidden" id="loadingWrap">
+      <div class="scanner">
+        <div class="scanner-line"></div>
+        <div class="scanner-label">Analyzing leaf tissue…</div>
+      </div>
+      <div class="loading-steps">
+        <div class="step active" id="step1">🔍 Preprocessing image</div>
+        <div class="step" id="step2">🧠 Running CNN inference</div>
+        <div class="step" id="step3">📊 Computing confidence</div>
+      </div>
+    </div>
+
+    <!-- Result Card -->
+    <section class="result-section hidden" id="resultSection">
+      <div class="card result-card">
+        <div class="result-header">
+          <div class="result-img-wrap">
+            <img id="resultImg" src="" alt="Analyzed leaf"/>
+          </div>
+          <div class="result-meta">
+            <div class="result-badge" id="resultBadge">—</div>
+            <h2 class="result-title" id="resultTitle">—</h2>
+            <p class="result-plant" id="resultPlant">—</p>
+            <p class="result-desc" id="resultDesc">—</p>
+          </div>
+        </div>
+
+        <div class="result-body">
+          <!-- Confidence meter -->
+          <div class="confidence-block">
+            <div class="confidence-label">
+              <span>Confidence</span>
+              <span class="confidence-value" id="confValue">—</span>
+            </div>
+            <div class="confidence-bar-track">
+              <div class="confidence-bar-fill" id="confBar"></div>
+            </div>
+          </div>
+
+          <!-- Treatment -->
+          <div class="treatment-block" id="treatmentBlock">
+            <h4 class="block-title">Recommended Action</h4>
+            <p class="treatment-text" id="treatmentText">—</p>
+          </div>
+
+          <!-- Top-5 -->
+          <div class="top5-block">
+            <h4 class="block-title">Top Predictions</h4>
+            <div class="top5-list" id="top5List"></div>
+          </div>
+        </div>
+
+        <div class="result-footer">
+          <button class="try-again-btn" id="tryAgainBtn">Analyze Another Leaf</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Classes Modal -->
+    <div class="modal-overlay hidden" id="classesModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Supported Disease Classes</h3>
+          <button class="modal-close" onclick="hideInfo()">✕</button>
+        </div>
+        <div class="classes-grid" id="classesGrid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Built with <strong>PyTorch · ResNet-18 · Flask</strong> — PlantVillage Dataset</p>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

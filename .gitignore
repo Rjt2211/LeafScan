@@ -1,0 +1,31 @@
+# Virtual environment
+venv/
+
+# Dataset
+PlantVillage/
+
+# Trained model weights
+model/plant_disease_model.pth
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Uploads
+static/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Secrets
+kaggle.json
+.env
+
+# Logs
+*.log
