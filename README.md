@@ -83,7 +83,7 @@ plant-disease-detection/
 | Optimizer | Adam |
 | Learning Rate | 0.001 |
 | Batch Size | 32 |
-| Epochs | 20 |
+| Epochs | 10 |
 | LR Scheduler | StepLR (step=7, gamma=0.1) |
 | Augmentations | HFlip, VFlip, Rotation, ColorJitter |
 
@@ -156,6 +156,4 @@ plant-disease-detection/
 
 ---
 
-## 📄 License
 
-MIT License — free to use and modify.
